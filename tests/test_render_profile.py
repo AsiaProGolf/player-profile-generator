@@ -7,7 +7,9 @@ from reference import render_profile
 
 def test_text_date_slug_nationality_and_initial_helpers():
     assert render_profile.e(None) == ""
-    assert render_profile.e('<Example & "Co">') == "&lt;Example &amp; &quot;Co&quot;&gt;"
+    assert (
+        render_profile.e('<Example & "Co">') == "&lt;Example &amp; &quot;Co&quot;&gt;"
+    )
 
     assert render_profile.fmt_date("2026-07-03") == "3 Jul 2026"
     assert render_profile.fmt_date("2026-07") == "Jul 2026"
@@ -73,8 +75,13 @@ def test_wins_render_plain_and_structured_entries():
         "full_name": "Sample Player",
         "notable_wins": [
             "Example Classic",
-            {"title": "Example Open", "year": 2025, "tour": "Asian Tour",
-             "note": "playoff", "signature": True},
+            {
+                "title": "Example Open",
+                "year": 2025,
+                "tour": "Asian Tour",
+                "note": "playoff",
+                "signature": True,
+            },
         ],
     }
     html = render_profile.render_html(player)
@@ -144,7 +151,10 @@ def test_render_html_produces_complete_escaped_light_profile():
 def test_render_html_minimal_player_uses_initials_and_omits_empty_sections():
     output = render_profile.render_html({"full_name": "Example Player"})
 
-    assert '<div class="photo photo-mono" role="img" aria-label="Example Player">EP</div>' in output
+    assert (
+        '<div class="photo photo-mono" role="img" aria-label="Example Player">EP</div>'
+        in output
+    )
     assert "<h2>Rankings</h2>" not in output
     assert "<h2>Bio</h2>" not in output
     assert "<h2>Career</h2>" not in output
@@ -162,7 +172,9 @@ def test_render_markdown_contains_rich_sections_and_separate_rankings():
 
     assert output.startswith("# Sample <Demo> Player “A&W”")
     assert "_🇭🇰 Hong Kong · Amateur · Asian Tour_" in output
-    assert "| OWGR (Official World Golf Ranking) | 401 | best 350 | 1 Jul 2026 |" in output
+    assert (
+        "| OWGR (Official World Golf Ranking) | 401 | best 350 | 1 Jul 2026 |" in output
+    )
     assert "| WAGR (World Amateur Golf Ranking) | 9 | — | 2 Jul 2026 |" in output
     assert "- **College:** Golf & Tech" in output
     assert "**1** professional win." in output
@@ -218,10 +230,10 @@ def test_main_renders_batch_to_slugged_html_and_markdown(tmp_path, capsys):
         "player.html",
         "player.md",
     ]
-    assert "Example Player" in (output_dir / "example-player.html").read_text(encoding="utf-8")
-    assert "## Recent form" in (output_dir / "player.md").read_text(
+    assert "Example Player" in (output_dir / "example-player.html").read_text(
         encoding="utf-8"
     )
+    assert "## Recent form" in (output_dir / "player.md").read_text(encoding="utf-8")
     printed = capsys.readouterr().out
     assert printed.count("wrote ") == 4
 
@@ -231,16 +243,19 @@ def test_main_honors_single_requested_format(tmp_path):
     source.write_text(json.dumps({"full_name": "One Player"}), encoding="utf-8")
     output_dir = tmp_path / "out"
 
-    assert render_profile.main(
-        [
-            "--input",
-            str(source),
-            "--out-dir",
-            str(output_dir),
-            "--format",
-            "md",
-        ]
-    ) == 0
+    assert (
+        render_profile.main(
+            [
+                "--input",
+                str(source),
+                "--out-dir",
+                str(output_dir),
+                "--format",
+                "md",
+            ]
+        )
+        == 0
+    )
     assert (output_dir / "one-player.md").exists()
     assert not (output_dir / "one-player.html").exists()
 
@@ -260,8 +275,11 @@ def test_snapshot_results_and_current_event_render_in_both_formats():
         "full_name": "Sample Player",
         "season_stats": [{"label": "Scoring average", "value": "70.2"}],
         "notable_results": [{"finish": "T2", "title": "Example Open"}],
-        "this_event": {"name": "Demo Championship", "summary": "Synthetic result",
-                       "result": "R1: 68 (-4)"},
+        "this_event": {
+            "name": "Demo Championship",
+            "summary": "Synthetic result",
+            "result": "R1: 68 (-4)",
+        },
     }
     html = render_profile.render_html(player)
     markdown = render_profile.render_markdown(player)
