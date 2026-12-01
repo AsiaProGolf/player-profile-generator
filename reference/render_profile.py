@@ -30,6 +30,7 @@ Usage:
 `--input` may be a single player object OR an array of players (renders each to
 its own slugged file). `--format` = html | md | both (default both).
 """
+
 import argparse
 import base64
 import html
@@ -58,11 +59,11 @@ THEMES = {
         "label": "36Media / Asia Pro Golf",
         "font": FONT_STACK,
         "font_link": GOOGLE_INTER,
-        "tour_theming": True,      # asiaprogolf public profiles get per-tour accents
+        "tour_theming": True,  # asiaprogolf public profiles get per-tour accents
         "paper": "#ffffff",
-        "ink": "#25477A",          # dark navy — headings
-        "ink2": "#33649E",         # medium blue — labels
-        "text": "#1F2937",         # near-black body
+        "ink": "#25477A",  # dark navy — headings
+        "ink2": "#33649E",  # medium blue — labels
+        "text": "#1F2937",  # near-black body
         "muted": "#6B7280",
         "tan": "#A17C5A",
         "line": "#E5E9F0",
@@ -75,15 +76,15 @@ THEMES = {
         "label": "Thai Golf Highlights",
         "font": FONT_STACK,
         "font_link": GOOGLE_INTER,
-        "tour_theming": False,     # TGH-branded cards keep the fixed TGH identity
+        "tour_theming": False,  # TGH-branded cards keep the fixed TGH identity
         "paper": "#ffffff",
-        "ink": "#1B2563",          # deep navy
+        "ink": "#1B2563",  # deep navy
         "ink2": "#1B2563",
         "text": "#1F2937",
         "muted": "#6B7280",
         "tan": "#A17C5A",
         "line": "#E7E9F2",
-        "accent": "#F1A6AE",       # light red (gradient partner)
+        "accent": "#F1A6AE",  # light red (gradient partner)
         "accent_strong": "#C8102E",  # Thai red
         "tint": "#FBEEF0",
     },
@@ -93,63 +94,126 @@ THEMES = {
 # Applied over the brand base when the brand opts in (tour_theming). Keys are
 # matched case-insensitively against the player's primary tour via TOUR_ALIASES.
 TOUR_ACCENTS = {
-    "asian_tour":            {"accent_strong": "#B0812F", "accent": "#E7CC86", "tint": "#FAF4E6"},  # gold
-    "asian_development_tour":{"accent_strong": "#2F7A4F", "accent": "#93D3AC", "tint": "#EBF6EF"},  # green
-    "china_tour":            {"accent_strong": "#C23A32", "accent": "#F0A79F", "tint": "#FCEDEB"},  # red
-    "all_thailand_golf_tour":{"accent_strong": "#1F7A8C", "accent": "#86C9D6", "tint": "#E9F5F7"},  # teal
-    "pga_tour_americas":     {"accent_strong": "#234E86", "accent": "#9BBBE6", "tint": "#EDF3FB"},  # blue-navy
-    "pga_tour":              {"accent_strong": "#1E3A6B", "accent": "#9BB6E0", "tint": "#ECF1FB"},  # navy
-    "dp_world_tour":         {"accent_strong": "#12508F", "accent": "#8FC0EE", "tint": "#E9F2FC"},  # blue
-    "japan_golf_tour":       {"accent_strong": "#B23140", "accent": "#EBA3AB", "tint": "#FBEDEE"},  # crimson
-    "korn_ferry_tour":       {"accent_strong": "#2E6E4E", "accent": "#92CDAE", "tint": "#EBF5EF"},  # green
-    "lpga_tour":             {"accent_strong": "#B03A6E", "accent": "#EBA6C4", "tint": "#FBEDF3"},  # rose
-    "ladies_european_tour":  {"accent_strong": "#8E44AD", "accent": "#CDA6E0", "tint": "#F4ECFA"},  # violet
+    "asian_tour": {
+        "accent_strong": "#B0812F",
+        "accent": "#E7CC86",
+        "tint": "#FAF4E6",
+    },  # gold
+    "asian_development_tour": {
+        "accent_strong": "#2F7A4F",
+        "accent": "#93D3AC",
+        "tint": "#EBF6EF",
+    },  # green
+    "china_tour": {
+        "accent_strong": "#C23A32",
+        "accent": "#F0A79F",
+        "tint": "#FCEDEB",
+    },  # red
+    "all_thailand_golf_tour": {
+        "accent_strong": "#1F7A8C",
+        "accent": "#86C9D6",
+        "tint": "#E9F5F7",
+    },  # teal
+    "pga_tour_americas": {
+        "accent_strong": "#234E86",
+        "accent": "#9BBBE6",
+        "tint": "#EDF3FB",
+    },  # blue-navy
+    "pga_tour": {
+        "accent_strong": "#1E3A6B",
+        "accent": "#9BB6E0",
+        "tint": "#ECF1FB",
+    },  # navy
+    "dp_world_tour": {
+        "accent_strong": "#12508F",
+        "accent": "#8FC0EE",
+        "tint": "#E9F2FC",
+    },  # blue
+    "japan_golf_tour": {
+        "accent_strong": "#B23140",
+        "accent": "#EBA3AB",
+        "tint": "#FBEDEE",
+    },  # crimson
+    "korn_ferry_tour": {
+        "accent_strong": "#2E6E4E",
+        "accent": "#92CDAE",
+        "tint": "#EBF5EF",
+    },  # green
+    "lpga_tour": {
+        "accent_strong": "#B03A6E",
+        "accent": "#EBA6C4",
+        "tint": "#FBEDF3",
+    },  # rose
+    "ladies_european_tour": {
+        "accent_strong": "#8E44AD",
+        "accent": "#CDA6E0",
+        "tint": "#F4ECFA",
+    },  # violet
 }
 # alias / substring -> canonical TOUR_ACCENTS key
 TOUR_ALIASES = [
-    ("asian development tour", "asian_development_tour"), ("adt", "asian_development_tour"),
-    ("all thailand golf tour", "all_thailand_golf_tour"), ("all thailand", "all_thailand_golf_tour"),
-    ("pga tour americas", "pga_tour_americas"), ("pga tour latinoamerica", "pga_tour_americas"),
+    ("asian development tour", "asian_development_tour"),
+    ("adt", "asian_development_tour"),
+    ("all thailand golf tour", "all_thailand_golf_tour"),
+    ("all thailand", "all_thailand_golf_tour"),
+    ("pga tour americas", "pga_tour_americas"),
+    ("pga tour latinoamerica", "pga_tour_americas"),
     ("korn ferry", "korn_ferry_tour"),
-    ("dp world tour", "dp_world_tour"), ("european tour", "dp_world_tour"),
-    ("japan golf tour", "japan_golf_tour"), ("jgto", "japan_golf_tour"),
-    ("ladies european tour", "ladies_european_tour"), ("let", "ladies_european_tour"),
+    ("dp world tour", "dp_world_tour"),
+    ("european tour", "dp_world_tour"),
+    ("japan golf tour", "japan_golf_tour"),
+    ("jgto", "japan_golf_tour"),
+    ("ladies european tour", "ladies_european_tour"),
+    ("let", "ladies_european_tour"),
     ("lpga", "lpga_tour"),
-    ("china tour", "china_tour"), ("pgtour china", "china_tour"),
-    ("asian tour", "asian_tour"),   # keep last so it doesn't shadow "asian development tour"
+    ("china tour", "china_tour"),
+    ("pgtour china", "china_tour"),
+    (
+        "asian tour",
+        "asian_tour",
+    ),  # keep last so it doesn't shadow "asian development tour"
     ("pga tour", "pga_tour"),
 ]
 
 # nationality code -> (flag emoji, display label). Falls back to the raw code.
 FLAGS = {
-    "THA": ("\U0001F1F9\U0001F1ED", "Thailand"),
-    "CHN": ("\U0001F1E8\U0001F1F3", "China"),
-    "HKG": ("\U0001F1ED\U0001F1F0", "Hong Kong"),
-    "TPE": ("\U0001F1F9\U0001F1FC", "Chinese Taipei"),
-    "IND": ("\U0001F1EE\U0001F1F3", "India"),
-    "PHI": ("\U0001F1F5\U0001F1ED", "Philippines"),
-    "KOR": ("\U0001F1F0\U0001F1F7", "South Korea"),
-    "JPN": ("\U0001F1EF\U0001F1F5", "Japan"),
-    "MAS": ("\U0001F1F2\U0001F1FE", "Malaysia"),
-    "SGP": ("\U0001F1F8\U0001F1EC", "Singapore"),
-    "INA": ("\U0001F1EE\U0001F1E9", "Indonesia"),
-    "VIE": ("\U0001F1FB\U0001F1F3", "Vietnam"),
-    "USA": ("\U0001F1FA\U0001F1F8", "United States"),
-    "MEX": ("\U0001F1F2\U0001F1FD", "Mexico"),
-    "CAN": ("\U0001F1E8\U0001F1E6", "Canada"),
-    "AUS": ("\U0001F1E6\U0001F1FA", "Australia"),
-    "NZL": ("\U0001F1F3\U0001F1FF", "New Zealand"),
-    "RSA": ("\U0001F1FF\U0001F1E6", "South Africa"),
-    "ENG": ("\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F", "England"),
-    "SCO": ("\U0001F3F4\U000E0067\U000E0062\U000E0073\U000E0063\U000E0074\U000E007F", "Scotland"),
-    "WLS": ("\U0001F3F4\U000E0067\U000E0062\U000E0077\U000E006C\U000E0073\U000E007F", "Wales"),
-    "NIR": ("\U0001F1EC\U0001F1E7", "Northern Ireland"),
-    "IRL": ("\U0001F1EE\U0001F1EA", "Ireland"),
-    "ESP": ("\U0001F1EA\U0001F1F8", "Spain"),
-    "FRA": ("\U0001F1EB\U0001F1F7", "France"),
-    "GER": ("\U0001F1E9\U0001F1EA", "Germany"),
-    "SWE": ("\U0001F1F8\U0001F1EA", "Sweden"),
-    "ITA": ("\U0001F1EE\U0001F1F9", "Italy"),
+    "THA": ("\U0001f1f9\U0001f1ed", "Thailand"),
+    "CHN": ("\U0001f1e8\U0001f1f3", "China"),
+    "HKG": ("\U0001f1ed\U0001f1f0", "Hong Kong"),
+    "TPE": ("\U0001f1f9\U0001f1fc", "Chinese Taipei"),
+    "IND": ("\U0001f1ee\U0001f1f3", "India"),
+    "PHI": ("\U0001f1f5\U0001f1ed", "Philippines"),
+    "KOR": ("\U0001f1f0\U0001f1f7", "South Korea"),
+    "JPN": ("\U0001f1ef\U0001f1f5", "Japan"),
+    "MAS": ("\U0001f1f2\U0001f1fe", "Malaysia"),
+    "SGP": ("\U0001f1f8\U0001f1ec", "Singapore"),
+    "INA": ("\U0001f1ee\U0001f1e9", "Indonesia"),
+    "VIE": ("\U0001f1fb\U0001f1f3", "Vietnam"),
+    "USA": ("\U0001f1fa\U0001f1f8", "United States"),
+    "MEX": ("\U0001f1f2\U0001f1fd", "Mexico"),
+    "CAN": ("\U0001f1e8\U0001f1e6", "Canada"),
+    "AUS": ("\U0001f1e6\U0001f1fa", "Australia"),
+    "NZL": ("\U0001f1f3\U0001f1ff", "New Zealand"),
+    "RSA": ("\U0001f1ff\U0001f1e6", "South Africa"),
+    "ENG": (
+        "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
+        "England",
+    ),
+    "SCO": (
+        "\U0001f3f4\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f",
+        "Scotland",
+    ),
+    "WLS": (
+        "\U0001f3f4\U000e0067\U000e0062\U000e0077\U000e006c\U000e0073\U000e007f",
+        "Wales",
+    ),
+    "NIR": ("\U0001f1ec\U0001f1e7", "Northern Ireland"),
+    "IRL": ("\U0001f1ee\U0001f1ea", "Ireland"),
+    "ESP": ("\U0001f1ea\U0001f1f8", "Spain"),
+    "FRA": ("\U0001f1eb\U0001f1f7", "France"),
+    "GER": ("\U0001f1e9\U0001f1ea", "Germany"),
+    "SWE": ("\U0001f1f8\U0001f1ea", "Sweden"),
+    "ITA": ("\U0001f1ee\U0001f1f9", "Italy"),
 }
 
 CONFIDENCE_LABELS = {
@@ -236,30 +300,46 @@ def build_rankings(p):
     if p.get("owgr_rank") is not None:
         meta = []
         if p.get("owgr_best") is not None:
-            meta.append("best %s" % p["owgr_best"])
-        rows.append({
-            "label": "OWGR", "full": "Official World Golf Ranking",
-            "value": str(p["owgr_rank"]), "meta": meta,
-            "as_of": fmt_date(p.get("owgr_as_of")),
-        })
+            meta.append("best {}".format(p["owgr_best"]))
+        rows.append(
+            {
+                "label": "OWGR",
+                "full": "Official World Golf Ranking",
+                "value": str(p["owgr_rank"]),
+                "meta": meta,
+                "as_of": fmt_date(p.get("owgr_as_of")),
+            }
+        )
     if p.get("adt_oom_pos") is not None:
-        rows.append({
-            "label": "ADT OoM", "full": "Asian Dev. Tour Order of Merit",
-            "value": "#%s" % p["adt_oom_pos"], "meta": [],
-            "as_of": fmt_date(p.get("adt_oom_as_of")),
-        })
+        rows.append(
+            {
+                "label": "ADT OoM",
+                "full": "Asian Dev. Tour Order of Merit",
+                "value": "#{}".format(p["adt_oom_pos"]),
+                "meta": [],
+                "as_of": fmt_date(p.get("adt_oom_as_of")),
+            }
+        )
     if p.get("asian_tour_oom_pos") is not None:
-        rows.append({
-            "label": "Asian Tour OoM", "full": "Asian Tour Order of Merit",
-            "value": "#%s" % p["asian_tour_oom_pos"], "meta": [],
-            "as_of": fmt_date(p.get("asian_tour_oom_as_of")),
-        })
+        rows.append(
+            {
+                "label": "Asian Tour OoM",
+                "full": "Asian Tour Order of Merit",
+                "value": "#{}".format(p["asian_tour_oom_pos"]),
+                "meta": [],
+                "as_of": fmt_date(p.get("asian_tour_oom_as_of")),
+            }
+        )
     if p.get("wagr_rank") is not None:
-        rows.append({
-            "label": "WAGR", "full": "World Amateur Golf Ranking",
-            "value": str(p["wagr_rank"]), "meta": [],
-            "as_of": fmt_date(p.get("wagr_as_of")),
-        })
+        rows.append(
+            {
+                "label": "WAGR",
+                "full": "World Amateur Golf Ranking",
+                "value": str(p["wagr_rank"]),
+                "meta": [],
+                "as_of": fmt_date(p.get("wagr_as_of")),
+            }
+        )
     return rows
 
 
@@ -271,9 +351,16 @@ def age_bio(p):
     """
     if p.get("birth_date"):
         d = fmt_date(p["birth_date"]) or str(p["birth_date"])
-        return ("Born", d + (" · age %s" % p["age"] if p.get("age") is not None else ""))
+        return (
+            "Born",
+            d + (" · age {}".format(p["age"]) if p.get("age") is not None else ""),
+        )
     if p.get("birth_year"):
-        return ("Born", str(p["birth_year"]) + (" · age %s" % p["age"] if p.get("age") is not None else ""))
+        return (
+            "Born",
+            str(p["birth_year"])
+            + (" · age {}".format(p["age"]) if p.get("age") is not None else ""),
+        )
     if p.get("age") is not None:
         return ("Age", str(p["age"]))
     return None
@@ -282,10 +369,18 @@ def age_bio(p):
 def win_parts(w):
     """A notable_win may be an object {title, tour, year, note, signature} or a string."""
     if isinstance(w, str):
-        return {"title": w, "year": None, "tour": None, "note": None, "signature": False}
+        return {
+            "title": w,
+            "year": None,
+            "tour": None,
+            "note": None,
+            "signature": False,
+        }
     return {
-        "title": w.get("title", ""), "year": w.get("year"),
-        "tour": w.get("tour"), "note": w.get("note"),
+        "title": w.get("title", ""),
+        "year": w.get("year"),
+        "tour": w.get("tour"),
+        "note": w.get("note"),
         "signature": bool(w.get("signature")),
     }
 
@@ -294,8 +389,12 @@ def result_parts(r):
     """A notable_result: {finish, title, tour, year} or a string."""
     if isinstance(r, str):
         return {"finish": None, "title": r, "tour": None, "year": None}
-    return {"finish": r.get("finish"), "title": r.get("title", ""),
-            "tour": r.get("tour"), "year": r.get("year")}
+    return {
+        "finish": r.get("finish"),
+        "title": r.get("title", ""),
+        "tour": r.get("tour"),
+        "year": r.get("year"),
+    }
 
 
 def is_podium(finish):
@@ -310,13 +409,18 @@ def is_podium(finish):
 def frag_photo(p):
     """Header photo <img> or an intentional monogram tile placeholder."""
     if p.get("photo_url"):
-        inner = '<img class="photo" src="%s" alt="%s">' % (e(p["photo_url"]), e(p.get("full_name")))
+        inner = '<img class="photo" src="{}" alt="{}">'.format(
+            e(p["photo_url"]), e(p.get("full_name"))
+        )
         if p.get("photo_credit"):
-            inner += '<span class="photo-credit">%s</span>' % e(p["photo_credit"])
+            inner += '<span class="photo-credit">{}</span>'.format(e(p["photo_credit"]))
     else:
-        inner = '<div class="photo photo-mono" role="img" aria-label="%s">%s</div>' % (
-            e(p.get("full_name", "")), e(initials(p.get("full_name", ""))))
-    return '<div class="photo-wrap">%s</div>' % inner
+        inner = (
+            '<div class="photo photo-mono" role="img" aria-label="{}">{}</div>'.format(
+                e(p.get("full_name", "")), e(initials(p.get("full_name", "")))
+            )
+        )
+    return f'<div class="photo-wrap">{inner}</div>'
 
 
 def frag_snapshot(p):
@@ -327,12 +431,17 @@ def frag_snapshot(p):
     for s in stats:
         if isinstance(s, str):
             continue
-        sub = '<div class="ssub">%s</div>' % e(s["sub"]) if s.get("sub") else ""
-        tiles.append('<div class="stat"><div class="sval">%s</div><div class="slabel">%s</div>%s</div>' % (
-            e(s.get("value", "")), e(s.get("label", "")), sub))
+        sub = '<div class="ssub">{}</div>'.format(e(s["sub"])) if s.get("sub") else ""
+        tiles.append(
+            '<div class="stat"><div class="sval">{}</div><div class="slabel">{}</div>{}</div>'.format(
+                e(s.get("value", "")), e(s.get("label", "")), sub
+            )
+        )
     if not tiles:
         return ""
-    return '<section class="block"><h2>Season snapshot</h2><div class="snapshot">%s</div></section>' % "".join(tiles)
+    return '<section class="block"><h2>Season snapshot</h2><div class="snapshot">{}</div></section>'.format(
+        "".join(tiles)
+    )
 
 
 def frag_rankings(rankings):
@@ -344,15 +453,19 @@ def frag_rankings(rankings):
         asof = e(r["as_of"]) if r["as_of"] else "date n/a"
         chips.append(
             '<div class="rank">'
-            '<div class="rank-label" title="%s">%s</div>'
-            '<div class="rank-value">%s</div>'
-            '<div class="rank-meta">%s</div>'
-            '<div class="rank-asof">as of %s</div>'
-            '</div>' % (e(r["full"]), e(r["label"]), e(r["value"]), (e(r["full"]) + meta), asof))
+            '<div class="rank-label" title="{}">{}</div>'
+            '<div class="rank-value">{}</div>'
+            '<div class="rank-meta">{}</div>'
+            '<div class="rank-asof">as of {}</div>'
+            "</div>".format(
+                e(r["full"]), e(r["label"]), e(r["value"]), (e(r["full"]) + meta), asof
+            )
+        )
     return (
-        '<section class="block"><h2>Rankings</h2><div class="ranks">%s</div>'
+        '<section class="block"><h2>Rankings</h2><div class="ranks">{}</div>'
         '<p class="note">OWGR, tour Order of Merit and WAGR rank different populations — each is dated on its own and never combined.</p>'
-        '</section>' % "".join(chips))
+        "</section>".format("".join(chips))
+    )
 
 
 def frag_bio(p, tour_label):
@@ -368,11 +481,15 @@ def frag_bio(p, tour_label):
         rows.append(("Hometown", str(p["hometown"])))
     if p.get("plays"):
         plays = p["plays"]
-        rows.append(("Plays", ", ".join(plays) if isinstance(plays, list) else str(plays)))
+        rows.append(
+            ("Plays", ", ".join(plays) if isinstance(plays, list) else str(plays))
+        )
     if not rows:
         return ""
-    items = "".join('<div class="bio-row"><dt>%s</dt><dd>%s</dd></div>' % (e(k), e(v)) for k, v in rows)
-    return '<section class="block"><h2>Bio</h2><dl class="bio">%s</dl></section>' % items
+    items = "".join(
+        f'<div class="bio-row"><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in rows
+    )
+    return f'<section class="block"><h2>Bio</h2><dl class="bio">{items}</dl></section>'
 
 
 def frag_career(p):
@@ -382,21 +499,43 @@ def frag_career(p):
     h = '<section class="block"><h2>Career</h2>'
     if p.get("pro_wins_count") is not None:
         n = p["pro_wins_count"]
-        h += ('<div class="winspill"><span class="wp-icon">\U0001F3C6</span>'
-              '<span class="wp-n">%s</span> professional win%s</div>' % (e(n), "" if n == 1 else "s"))
+        h += (
+            '<div class="winspill"><span class="wp-icon">\U0001f3c6</span>'
+            '<span class="wp-n">{}</span> professional win{}</div>'.format(
+                e(n), "" if n == 1 else "s"
+            )
+        )
     if wins:
         rows = []
         for w in wins:
             wp = win_parts(w)
-            yr = '<span class="yr">%s</span>' % e(wp["year"]) if wp["year"] else '<span class="yr yr-none">—</span>'
-            tour = '<span class="wtour">%s</span>' % e(wp["tour"]) if wp["tour"] else ""
-            note = '<div class="wnote">%s</div>' % e(wp["note"]) if wp["note"] else ""
+            yr = (
+                '<span class="yr">{}</span>'.format(e(wp["year"]))
+                if wp["year"]
+                else '<span class="yr yr-none">—</span>'
+            )
+            tour = (
+                '<span class="wtour">{}</span>'.format(e(wp["tour"]))
+                if wp["tour"]
+                else ""
+            )
+            note = (
+                '<div class="wnote">{}</div>'.format(e(wp["note"]))
+                if wp["note"]
+                else ""
+            )
             sig = " win--sig" if wp["signature"] else ""
-            star = '<span class="sig-star" title="Signature win">★</span>' if wp["signature"] else ""
+            star = (
+                '<span class="sig-star" title="Signature win">★</span>'
+                if wp["signature"]
+                else ""
+            )
             rows.append(
-                '<li class="win%s">%s<div class="wbody"><div class="wtop"><span class="wtitle">%s</span>%s%s</div>%s</div></li>'
-                % (sig, yr, e(wp["title"]), tour, star, note))
-        h += '<ul class="wins">%s</ul>' % "".join(rows)
+                '<li class="win{}">{}<div class="wbody"><div class="wtop"><span class="wtitle">{}</span>{}{}</div>{}</div></li>'.format(
+                    sig, yr, e(wp["title"]), tour, star, note
+                )
+            )
+        h += '<ul class="wins">{}</ul>'.format("".join(rows))
     h += "</section>"
     return h
 
@@ -411,26 +550,36 @@ def frag_form(p):
         for r in results:
             rp = result_parts(r)
             cls = "fin fin--podium" if is_podium(rp["finish"]) else "fin"
-            fin = '<span class="%s">%s</span>' % (cls, e(rp["finish"])) if rp["finish"] else ""
+            fin = (
+                '<span class="{}">{}</span>'.format(cls, e(rp["finish"]))
+                if rp["finish"]
+                else ""
+            )
             tail = []
             if rp["tour"]:
                 tail.append(e(rp["tour"]))
             if rp["year"]:
                 tail.append(e(rp["year"]))
-            meta = '<span class="rmeta">%s</span>' % (" · ".join(tail)) if tail else ""
-            rrows.append('<li class="result">%s<span class="rtitle">%s</span>%s</li>' % (
-                fin, e(rp["title"]), meta))
-        h += '<ul class="results">%s</ul>' % "".join(rrows)
+            meta = (
+                '<span class="rmeta">{}</span>'.format(" · ".join(tail)) if tail else ""
+            )
+            rrows.append(
+                '<li class="result">{}<span class="rtitle">{}</span>{}</li>'.format(
+                    fin, e(rp["title"]), meta
+                )
+            )
+        h += '<ul class="results">{}</ul>'.format("".join(rrows))
     if p.get("recent_form"):
-        h += '<p class="form">%s</p>' % e(p["recent_form"])
+        h += '<p class="form">{}</p>'.format(e(p["recent_form"]))
     te = p.get("this_event")
     if te:
         name = te.get("name") if isinstance(te, dict) else None
         summary = te.get("summary") if isinstance(te, dict) else te
         result = te.get("result") if isinstance(te, dict) else None
-        res = '<div class="event-result">%s</div>' % e(result) if result else ""
-        h += ('<div class="event"><div class="event-name">%s</div>%s<div class="event-sum">%s</div></div>'
-              % (e(name or "This event"), res, e(summary)))
+        res = f'<div class="event-result">{e(result)}</div>' if result else ""
+        h += '<div class="event"><div class="event-name">{}</div>{}<div class="event-sum">{}</div></div>'.format(
+            e(name or "This event"), res, e(summary)
+        )
     h += "</section>"
     return h
 
@@ -439,8 +588,8 @@ def frag_facts(p):
     facts = p.get("fun_facts") or []
     if not facts:
         return ""
-    lis = "".join("<li>%s</li>" % e(f) for f in facts)
-    return '<section class="block"><h2>Fun facts</h2><ul class="facts">%s</ul></section>' % lis
+    lis = "".join(f"<li>{e(f)}</li>" for f in facts)
+    return f'<section class="block"><h2>Fun facts</h2><ul class="facts">{lis}</ul></section>'
 
 
 def frag_footer(p):
@@ -450,12 +599,14 @@ def frag_footer(p):
         conf_label = CONFIDENCE_LABELS.get(conf, conf)
         src = p.get("field_source")
         if src:
-            src = str(src).rstrip(" .")  # avoid a double period when the source ends in one
-            bits.append("Field status: %s — %s." % (e(conf_label), e(src)))
+            src = str(src).rstrip(
+                " ."
+            )  # avoid a double period when the source ends in one
+            bits.append(f"Field status: {e(conf_label)} — {e(src)}.")
         else:
-            bits.append("Field status: %s." % e(conf_label))
+            bits.append(f"Field status: {e(conf_label)}.")
     bits.append("Rankings carry per-figure “as of” dates above; re-pull on event week.")
-    return '<footer class="prov">%s</footer>' % " ".join(bits)
+    return '<footer class="prov">{}</footer>'.format(" ".join(bits))
 
 
 def frag_header(p, tour_label):
@@ -466,25 +617,28 @@ def frag_header(p, tour_label):
 
     sub_bits = []
     if flag or label:
-        sub_bits.append('<span class="nat">%s %s</span>' % (flag, e(label)))
+        sub_bits.append(f'<span class="nat">{flag} {e(label)}</span>')
 
     badges = ""
     if status:
         is_am = str(status).lower().startswith("am")
-        badges += '<span class="badge %s">%s</span>' % (
-            "badge-am" if is_am else "badge-pro", "Amateur" if is_am else "Pro")
+        badges += '<span class="badge {}">{}</span>'.format(
+            "badge-am" if is_am else "badge-pro", "Amateur" if is_am else "Pro"
+        )
     if tour_label:
-        badges += '<span class="badge badge-tour">%s</span>' % e(tour_label)
+        badges += f'<span class="badge badge-tour">{e(tour_label)}</span>'
     if conf:
-        badges += '<span class="conf conf-%s">%s</span>' % (e(conf), e(CONFIDENCE_LABELS.get(conf, conf)))
+        badges += f'<span class="conf conf-{e(conf)}">{e(CONFIDENCE_LABELS.get(conf, conf))}</span>'
 
-    aka_html = ' <span class="aka">“%s”</span>' % e(aka) if aka else ""
+    aka_html = f' <span class="aka">“{e(aka)}”</span>' if aka else ""
     return (
-        '<header class="head">%s'
-        '<div class="who"><h1>%s%s</h1>'
-        '<div class="subline">%s</div>'
-        '<div class="badges">%s</div></div></header>'
-        % (frag_photo(p), e(p.get("full_name")), aka_html, " ".join(sub_bits), badges))
+        '<header class="head">{}'
+        '<div class="who"><h1>{}{}</h1>'
+        '<div class="subline">{}</div>'
+        '<div class="badges">{}</div></div></header>'.format(
+            frag_photo(p), e(p.get("full_name")), aka_html, " ".join(sub_bits), badges
+        )
+    )
 
 
 def build_body(p, brand="36media"):
@@ -493,38 +647,37 @@ def build_body(p, brand="36media"):
     return (
         '<article class="card">'
         '<div class="accentbar"></div>'
-        '%s%s%s%s%s%s%s%s'
-        '</article>'
-    ) % (
-        frag_header(p, tour_label),
-        frag_snapshot(p),
-        frag_rankings(build_rankings(p)),
-        frag_bio(p, tour_label),
-        frag_career(p),
-        frag_form(p),
-        frag_facts(p),
-        frag_footer(p),
+        f"{frag_header(p, tour_label)}{frag_snapshot(p)}{frag_rankings(build_rankings(p))}{frag_bio(p, tour_label)}{frag_career(p)}{frag_form(p)}{frag_facts(p)}{frag_footer(p)}"
+        "</article>"
     ), theme
 
 
 # --- CSS (single source of truth for the design) ----------------------------
 CSS_VARS = [
-    ("--paper", "paper"), ("--ink", "ink"), ("--ink2", "ink2"),
-    ("--accent", "accent"), ("--accent-strong", "accent_strong"),
-    ("--text", "text"), ("--muted", "muted"), ("--tan", "tan"),
-    ("--line", "line"), ("--tint", "tint"),
+    ("--paper", "paper"),
+    ("--ink", "ink"),
+    ("--ink2", "ink2"),
+    ("--accent", "accent"),
+    ("--accent-strong", "accent_strong"),
+    ("--text", "text"),
+    ("--muted", "muted"),
+    ("--tan", "tan"),
+    ("--line", "line"),
+    ("--tint", "tint"),
 ]
 
 
 def root_vars(theme, selector=":root"):
-    body = "".join("  %s: %s;\n" % (css, theme[key]) for css, key in CSS_VARS)
-    body += "  --font: %s;\n" % theme["font"]
-    return "%s {\n%s}\n" % (selector, body)
+    body = "".join(f"  {css}: {theme[key]};\n" for css, key in CSS_VARS)
+    body += "  --font: {};\n".format(theme["font"])
+    return f"{selector} {{\n{body}}}\n"
 
 
 def inline_vars(theme):
     """CSS custom-property string for an inline style= attr (Astro)."""
-    return "".join("%s:%s;" % (css, theme[key]) for css, key in CSS_VARS) + "--font:%s;" % theme["font"]
+    return "".join(
+        f"{css}:{theme[key]};" for css, key in CSS_VARS
+    ) + "--font:{};".format(theme["font"])
 
 
 # body/background wrapper — standalone page only (the host page owns <body> in Astro)
@@ -664,13 +817,14 @@ def font_face_block(embed_fonts):
         return ""
     faces = []
     for w in (400, 500, 600, 700, 800):
-        path = os.path.join(FONT_DIR, "Inter-%d.ttf" % w)
+        path = os.path.join(FONT_DIR, f"Inter-{w}.ttf")
         if os.path.exists(path):
             with open(path, "rb") as font_file:
                 data = base64.b64encode(font_file.read()).decode("ascii")
             faces.append(
-                "@font-face { font-family: 'Inter'; font-style: normal; font-weight: %d;"
-                " src: url('data:font/ttf;base64,%s') format('truetype'); }" % (w, data))
+                f"@font-face {{ font-family: 'Inter'; font-style: normal; font-weight: {w};"
+                f" src: url('data:font/ttf;base64,{data}') format('truetype'); }}"
+            )
     return "\n".join(faces) + "\n" if faces else ""
 
 
@@ -678,11 +832,11 @@ def render_html(p, brand="36media", embed_fonts=False):
     body, theme = build_body(p, brand)
     style = font_face_block(embed_fonts) + root_vars(theme) + PAGE_CSS + CARD_CSS
     return (
-        "<!doctype html>\n<html lang=\"en\"><head>\n<meta charset=\"utf-8\">\n"
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-        "<title>%s — Player Profile</title>\n%s\n<style>\n%s\n</style>\n</head>\n"
-        "<body>\n%s\n</body></html>\n"
-    ) % (e(p.get("full_name")), theme["font_link"], style, body)
+        '<!doctype html>\n<html lang="en"><head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        "<title>{} — Player Profile</title>\n{}\n<style>\n{}\n</style>\n</head>\n"
+        "<body>\n{}\n</body></html>\n"
+    ).format(e(p.get("full_name")), theme["font_link"], style, body)
 
 
 # --- Markdown rendering (kept in sync with the HTML sections) ---------------
@@ -690,23 +844,25 @@ def render_markdown(p):
     out = []
     flag, label = nat(p.get("nationality"))
     title = p.get("full_name", "Player")
-    aka = (" “%s”" % p["also_known_as"]) if p.get("also_known_as") else ""
-    out.append("# %s%s" % (title, aka))
+    aka = (" “{}”".format(p["also_known_as"])) if p.get("also_known_as") else ""
+    out.append(f"# {title}{aka}")
     subbits = []
     if label:
-        subbits.append("%s %s" % (flag, label) if flag else label)
+        subbits.append(f"{flag} {label}" if flag else label)
     if p.get("status"):
-        subbits.append("Amateur" if str(p["status"]).lower().startswith("am") else "Pro")
+        subbits.append(
+            "Amateur" if str(p["status"]).lower().startswith("am") else "Pro"
+        )
     tour = primary_tour(p)
     if tour:
         subbits.append(tour)
     if subbits:
-        out.append("_%s_" % " · ".join(subbits))
+        out.append("_{}_".format(" · ".join(subbits)))
     conf = p.get("in_field_confidence")
     if conf:
         src = p.get("field_source")
-        src = (" — %s" % str(src).rstrip(" .")) if src else ""
-        out.append("> Field status: **%s**%s" % (CONFIDENCE_LABELS.get(conf, conf), src))
+        src = (" — {}".format(str(src).rstrip(" ."))) if src else ""
+        out.append(f"> Field status: **{CONFIDENCE_LABELS.get(conf, conf)}**{src}")
     out.append("")
 
     stats = p.get("season_stats") or []
@@ -715,8 +871,10 @@ def render_markdown(p):
         out.append("## Season snapshot")
         out.append("")
         for s in stat_tiles:
-            sub = " (%s)" % s["sub"] if s.get("sub") else ""
-            out.append("- **%s** — %s%s" % (s.get("value", ""), s.get("label", ""), sub))
+            sub = " ({})".format(s["sub"]) if s.get("sub") else ""
+            out.append(
+                "- **{}** — {}{}".format(s.get("value", ""), s.get("label", ""), sub)
+            )
         out.append("")
 
     rankings = build_rankings(p)
@@ -727,10 +885,15 @@ def render_markdown(p):
         out.append("|---|---|---|---|")
         for r in rankings:
             meta = ", ".join(r["meta"]) if r["meta"] else "—"
-            out.append("| %s (%s) | %s | %s | %s |" % (
-                r["label"], r["full"], r["value"], meta, r["as_of"] or "date n/a"))
+            out.append(
+                "| {} ({}) | {} | {} | {} |".format(
+                    r["label"], r["full"], r["value"], meta, r["as_of"] or "date n/a"
+                )
+            )
         out.append("")
-        out.append("_OWGR, tour Order of Merit and WAGR are separate rankings on different populations — never combined into one number._")
+        out.append(
+            "_OWGR, tour Order of Merit and WAGR are separate rankings on different populations — never combined into one number._"
+        )
         out.append("")
 
     bio = []
@@ -745,12 +908,14 @@ def render_markdown(p):
         bio.append(("Hometown", str(p["hometown"])))
     if p.get("plays"):
         plays = p["plays"]
-        bio.append(("Plays", ", ".join(plays) if isinstance(plays, list) else str(plays)))
+        bio.append(
+            ("Plays", ", ".join(plays) if isinstance(plays, list) else str(plays))
+        )
     if bio:
         out.append("## Bio")
         out.append("")
         for k, v in bio:
-            out.append("- **%s:** %s" % (k, v))
+            out.append(f"- **{k}:** {v}")
         out.append("")
 
     wins = p.get("notable_wins") or []
@@ -758,18 +923,21 @@ def render_markdown(p):
         out.append("## Career")
         out.append("")
         if p.get("pro_wins_count") is not None:
-            out.append("🏆 **%s** professional win%s." % (
-                p["pro_wins_count"], "" if p["pro_wins_count"] == 1 else "s"))
+            out.append(
+                "🏆 **{}** professional win{}.".format(
+                    p["pro_wins_count"], "" if p["pro_wins_count"] == 1 else "s"
+                )
+            )
             out.append("")
         for w in wins:
             wp = win_parts(w)
             line = "- "
             if wp["year"]:
-                line += "**%s** — " % wp["year"]
+                line += "**{}** — ".format(wp["year"])
             line += wp["title"]
             tail = [x for x in (wp["tour"], wp["note"]) if x]
             if tail:
-                line += " (%s)" % ", ".join(tail)
+                line += " ({})".format(", ".join(tail))
             if wp["signature"]:
                 line += " ★"
             out.append(line)
@@ -782,10 +950,10 @@ def render_markdown(p):
         for r in results:
             rp = result_parts(r)
             tail = [str(x) for x in (rp["tour"], rp["year"]) if x]
-            fin = ("**%s** — " % rp["finish"]) if rp["finish"] else ""
-            line = "- %s%s" % (fin, rp["title"])
+            fin = ("**{}** — ".format(rp["finish"])) if rp["finish"] else ""
+            line = "- {}{}".format(fin, rp["title"])
             if tail:
-                line += " (%s)" % " · ".join(tail)
+                line += " ({})".format(" · ".join(tail))
             out.append(line)
         if results:
             out.append("")
@@ -797,8 +965,8 @@ def render_markdown(p):
             name = te.get("name") if isinstance(te, dict) else None
             summary = te.get("summary") if isinstance(te, dict) else te
             result = te.get("result") if isinstance(te, dict) else None
-            res = (" — %s" % result) if result else ""
-            out.append("**%s**%s — %s" % (name or "This event", res, summary))
+            res = (f" — {result}") if result else ""
+            out.append("**{}**{} — {}".format(name or "This event", res, summary))
             out.append("")
 
     facts = p.get("fun_facts") or []
@@ -806,11 +974,13 @@ def render_markdown(p):
         out.append("## Fun facts")
         out.append("")
         for f in facts:
-            out.append("- %s" % f)
+            out.append(f"- {f}")
         out.append("")
 
     out.append("---")
-    out.append("_Rankings carry per-figure “as of” dates above; re-pull on event week._")
+    out.append(
+        "_Rankings carry per-figure “as of” dates above; re-pull on event week._"
+    )
     return "\n".join(out) + "\n"
 
 
@@ -1032,22 +1202,44 @@ const provSrc = p.field_source ? String(p.field_source).replace(/[ .]+$/, "") : 
 
 # --- driver -----------------------------------------------------------------
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Render a structured golf player record to HTML + Markdown.")
-    ap.add_argument("--input", help="JSON file: a single player object or an array of players.")
-    ap.add_argument("--out-dir", default=".", help="Output directory (default: current dir).")
-    ap.add_argument("--brand", default="36media", choices=list(THEMES.keys()), help="Brand skin (default 36media).")
-    ap.add_argument("--format", default="both", choices=["html", "md", "both"], help="Output format(s).")
-    ap.add_argument("--embed-fonts", action="store_true",
-                    help="Inline @font-face to the vendored Inter TTFs — for faithful offline PDF/PNG rendering.")
-    ap.add_argument("--emit-astro", metavar="PATH",
-                    help="Write the generated Astro component to PATH and exit (single-sources CARD_CSS).")
+    ap = argparse.ArgumentParser(
+        description="Render a structured golf player record to HTML + Markdown."
+    )
+    ap.add_argument(
+        "--input", help="JSON file: a single player object or an array of players."
+    )
+    ap.add_argument(
+        "--out-dir", default=".", help="Output directory (default: current dir)."
+    )
+    ap.add_argument(
+        "--brand",
+        default="36media",
+        choices=list(THEMES.keys()),
+        help="Brand skin (default 36media).",
+    )
+    ap.add_argument(
+        "--format",
+        default="both",
+        choices=["html", "md", "both"],
+        help="Output format(s).",
+    )
+    ap.add_argument(
+        "--embed-fonts",
+        action="store_true",
+        help="Inline @font-face to the vendored Inter TTFs — for faithful offline PDF/PNG rendering.",
+    )
+    ap.add_argument(
+        "--emit-astro",
+        metavar="PATH",
+        help="Write the generated Astro component to PATH and exit (single-sources CARD_CSS).",
+    )
     args = ap.parse_args(argv)
 
     if args.emit_astro:
         os.makedirs(os.path.dirname(os.path.abspath(args.emit_astro)), exist_ok=True)
         with open(args.emit_astro, "w", encoding="utf-8") as f:
             f.write(emit_astro())
-        print("wrote %s" % args.emit_astro)
+        print(f"wrote {args.emit_astro}")
         return 0
 
     if not args.input:
@@ -1073,7 +1265,7 @@ def main(argv=None):
             written.append(path)
 
     for w in written:
-        print("wrote %s" % w)
+        print(f"wrote {w}")
     return 0
 
 
